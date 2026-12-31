@@ -26,16 +26,17 @@ void main() {
   );
 
   blocTest<SearchBloc, SearchState>(
-    'emits loading then search results',
+    'emits loading then hybrid search results',
     build: () {
       when(
         () => repo.search(
           query: 'iphone',
           lang: 'en',
           deliveryOnly: false,
+          mode: 'hybrid',
         ),
       ).thenAnswer(
-        (_) async => SearchResult(items: [sample], total: 1),
+        (_) async => SearchResult(items: [sample], total: 1, mode: 'hybrid_rrf'),
       );
       return SearchBloc(repo);
     },
@@ -43,12 +44,44 @@ void main() {
     expect: () => [
       const SearchState(
         loading: true,
+        activeMode: 'hybrid',
         lastQuery: SearchRequested(query: 'iphone', lang: 'en'),
       ),
       SearchState(
         items: [sample],
         total: 1,
+        activeMode: 'hybrid_rrf',
         lastQuery: const SearchRequested(query: 'iphone', lang: 'en'),
+      ),
+    ],
+  );
+
+  blocTest<SearchBloc, SearchState>(
+    'emits image similarity results for ImageSearchRequested',
+    build: () {
+      when(
+        () => repo.searchByImage(
+          '/tmp/sample.jpg',
+          categoryId: 'c1',
+          limit: 12,
+        ),
+      ).thenAnswer(
+        (_) async => SearchResult(items: [sample], total: 1, mode: 'image_similarity'),
+      );
+      return SearchBloc(repo);
+    },
+    act: (bloc) => bloc.add(const ImageSearchRequested(filePath: '/tmp/sample.jpg', categoryId: 'c1')),
+    expect: () => [
+      const SearchState(
+        loading: true,
+        activeMode: 'image_similarity',
+        isImageSearch: true,
+      ),
+      SearchState(
+        items: [sample],
+        total: 1,
+        activeMode: 'image_similarity',
+        isImageSearch: true,
       ),
     ],
   );

@@ -20,6 +20,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final _searchCtrl = TextEditingController();
   List<ListingEntity> _latest = const [];
+  List<ListingEntity> _recommended = const [];
   bool _loading = true;
   String? _error;
 
@@ -41,8 +42,22 @@ class _HomePageState extends State<HomePage> {
       _error = null;
     });
     try {
-      final result = await sl<ListingsRepository>().fetchLatest(limit: 12);
-      if (mounted) setState(() => _latest = result.items);
+      final repo = sl<ListingsRepository>();
+      final result = await repo.fetchLatest(limit: 12);
+      List<ListingEntity> recs = const [];
+      try {
+        recs = await repo.fetchPersonalizedRecommendations(limit: 6);
+      } catch (_) {
+        try {
+          recs = await repo.fetchTrendingRecommendations(limit: 6);
+        } catch (_) {}
+      }
+      if (mounted) {
+        setState(() {
+          _latest = result.items;
+          _recommended = recs;
+        });
+      }
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
     } finally {
@@ -167,6 +182,35 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
             const SizedBox(height: 20),
+            if (_recommended.isNotEmpty) ...[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.auto_awesome, size: 18, color: Theme.of(context).colorScheme.primary),
+                      const SizedBox(width: 6),
+                      Text(s.recommended, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                  TextButton(onPressed: () => context.go('/search'), child: Text(s.allAds)),
+                ],
+              ),
+              const SizedBox(height: 6),
+              SizedBox(
+                height: 235,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: _recommended.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 10),
+                  itemBuilder: (_, idx) => SizedBox(
+                    width: 165,
+                    child: ListingCard(listing: _recommended[idx], locale: lang),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [

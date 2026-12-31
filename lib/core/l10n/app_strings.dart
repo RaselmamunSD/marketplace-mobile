@@ -10,7 +10,21 @@ class AppStrings {
   String get saved => isBn ? 'পছন্দ' : 'Saved';
   String get profile => isBn ? 'প্রোফাইল' : 'Profile';
 
-  String get searchHint => isBn ? 'ফোন, গাড়ি, ফ্ল্যাট, চাকরি খুঁজুন...' : 'Search phones, cars, flats, jobs...';
+  String get searchHint => isBn
+      ? 'মোবাইল, ল্যাপটপ, গাড়ি অথবা যেকোনো পণ্য খুঁজুন...'
+      : 'Search phones, laptops, cars or anything...';
+  String get hybridAi => isBn ? 'হাইব্রিড AI' : 'Hybrid AI';
+  String get semantic => isBn ? 'সিমান্টিক' : 'Semantic';
+  String get keyword => isBn ? 'কীওয়ার্ড' : 'Keyword';
+  String get searchByImage => isBn ? 'ছবি দিয়ে খুঁজুন' : 'Search by image';
+  String get camera => isBn ? 'ক্যামেরা' : 'Camera';
+  String get gallery => isBn ? 'গ্যালারি' : 'Gallery';
+  String get clearImageSearch => isBn ? 'ছবি সার্চ ক্লিয়ার' : 'Clear image search';
+  String get imageSearchFailed => isBn
+      ? 'ছবি দিয়ে সার্চ করা যায়নি। JPEG, PNG বা WebP ছবি দিন।'
+      : 'Image search failed. Please choose a valid image.';
+  String get similarAds => isBn ? 'অনুরূপ বিজ্ঞাপন' : 'Similar Ads';
+  String get recommended => isBn ? 'আপনার জন্য রেকমেন্ডেড' : 'Recommended for you';
   String get categories => isBn ? 'ক্যাটাগরি' : 'Categories';
   String get latestAds => isBn ? 'সর্বশেষ বিজ্ঞাপন' : 'Latest Ads';
   String get allAds => isBn ? 'সব বিজ্ঞাপন' : 'All Ads';

@@ -33,12 +33,14 @@ class ListingsRepositoryImpl implements ListingsRepository {
     double? maxPrice,
     bool? deliveryOnly,
     String sort = 'relevance',
+    String mode = 'hybrid',
     int page = 1,
     int limit = 20,
   }) async {
     final q = <String, dynamic>{
       'lang': lang,
       'sort': sort,
+      'mode': mode,
       'page': page,
       'limit': limit,
       if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
@@ -50,7 +52,50 @@ class ListingsRepositoryImpl implements ListingsRepository {
     };
     final resp = await _api.get('/search', query: q, skipAuth: true);
     final meta = resp['meta'] as Map<String, dynamic>? ?? const {};
-    return SearchResult(items: _parseList(resp), total: (meta['total'] as int?) ?? 0);
+    return SearchResult(
+      items: _parseList(resp),
+      total: (meta['total'] as int?) ?? 0,
+      mode: meta['mode'] as String?,
+    );
+  }
+
+  @override
+  Future<SearchResult> searchByImage(
+    String filePath, {
+    String? categoryId,
+    int limit = 12,
+  }) async {
+    final map = <String, dynamic>{
+      'file': await MultipartFile.fromFile(filePath),
+      'limit': limit,
+      if (categoryId != null && categoryId.isNotEmpty) 'category_id': categoryId,
+    };
+    final resp = await _api.post('/search/image', data: FormData.fromMap(map), skipAuth: true);
+    final items = _parseList(resp);
+    final meta = resp['meta'] as Map<String, dynamic>? ?? const {};
+    return SearchResult(
+      items: items,
+      total: (meta['total'] as int?) ?? items.length,
+      mode: (meta['mode'] as String?) ?? 'image_similarity',
+    );
+  }
+
+  @override
+  Future<List<ListingEntity>> fetchSimilarListings(String listingId, {int limit = 6}) async {
+    final resp = await _api.get('/listings/$listingId/similar', query: {'limit': limit}, skipAuth: true);
+    return _parseList(resp);
+  }
+
+  @override
+  Future<List<ListingEntity>> fetchTrendingRecommendations({int limit = 6}) async {
+    final resp = await _api.get('/recommendations/trending', query: {'limit': limit}, skipAuth: true);
+    return _parseList(resp);
+  }
+
+  @override
+  Future<List<ListingEntity>> fetchPersonalizedRecommendations({int limit = 6}) async {
+    final resp = await _api.get('/recommendations/personalized', query: {'limit': limit});
+    return _parseList(resp);
   }
 
   @override

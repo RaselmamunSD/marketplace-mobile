@@ -11,6 +11,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/entities/listing_entity.dart';
 import '../../domain/repositories/listings_repository.dart';
+import '../widgets/listing_card.dart';
 
 class AdDetailPage extends StatefulWidget {
   const AdDetailPage({super.key, required this.slug});
@@ -23,6 +24,7 @@ class AdDetailPage extends StatefulWidget {
 class _AdDetailPageState extends State<AdDetailPage> {
   ListingEntity? _listing;
   PublicSellerEntity? _seller;
+  List<ListingEntity> _similar = const [];
   bool _loading = true;
   String? _error;
   String? _phone;
@@ -44,13 +46,18 @@ class _AdDetailPageState extends State<AdDetailPage> {
       final repo = sl<ListingsRepository>();
       final ad = await repo.fetchDetail(widget.slug);
       PublicSellerEntity? seller;
+      List<ListingEntity> similar = const [];
       try {
         seller = await repo.fetchSeller(ad.sellerId);
+      } catch (_) {}
+      try {
+        similar = await repo.fetchSimilarListings(ad.id, limit: 6);
       } catch (_) {}
       if (mounted) {
         setState(() {
           _listing = ad;
           _seller = seller;
+          _similar = similar;
         });
       }
     } catch (e) {
@@ -306,6 +313,29 @@ class _AdDetailPageState extends State<AdDetailPage> {
                     label: Text(s.reportAd),
                   ),
                 ),
+                if (_similar.isNotEmpty) ...[
+                  const Divider(height: 28),
+                  Row(
+                    children: [
+                      Icon(Icons.auto_awesome, size: 18, color: Theme.of(context).colorScheme.primary),
+                      const SizedBox(width: 6),
+                      Text(s.similarAds, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    height: 235,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: _similar.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 10),
+                      itemBuilder: (_, idx) => SizedBox(
+                        width: 165,
+                        child: ListingCard(listing: _similar[idx], locale: lang),
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 80),
               ],
             ),

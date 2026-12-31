@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/di.dart';
 import '../../../../core/l10n/app_strings.dart';
@@ -20,9 +21,11 @@ class SearchPage extends StatefulWidget {
 class _SearchPageState extends State<SearchPage> {
   late final SearchBloc _bloc;
   late final TextEditingController _queryCtrl;
+  final _picker = ImagePicker();
   String? _categoryId;
   String? _condition;
   String _sort = 'relevance';
+  String _mode = 'hybrid';
   bool _deliveryOnly = false;
 
   @override
@@ -44,6 +47,53 @@ class _SearchPageState extends State<SearchPage> {
         condition: _condition,
         deliveryOnly: _deliveryOnly,
         sort: _sort,
+        mode: _mode,
+      ),
+    );
+  }
+
+  Future<void> _pickAndSearchImage(ImageSource source, AppStrings s) async {
+    try {
+      final picked = await _picker.pickImage(
+        source: source,
+        maxWidth: 1280,
+        imageQuality: 80,
+      );
+      if (picked == null) return;
+      _bloc.add(ImageSearchRequested(filePath: picked.path, categoryId: _categoryId));
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(s.imageSearchFailed)),
+        );
+      }
+    }
+  }
+
+  void _showImageSourceSheet(AppStrings s) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.camera_alt_outlined),
+              title: Text(s.camera),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickAndSearchImage(ImageSource.camera, s);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(s.gallery),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickAndSearchImage(ImageSource.gallery, s);
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -68,7 +118,7 @@ class _SearchPageState extends State<SearchPage> {
         body: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
               child: Row(
                 children: [
                   Expanded(
@@ -82,12 +132,57 @@ class _SearchPageState extends State<SearchPage> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
+                  IconButton.outlined(
+                    tooltip: s.searchByImage,
+                    onPressed: () => _showImageSourceSheet(s),
+                    icon: const Icon(Icons.camera_alt_outlined),
+                  ),
+                  const SizedBox(width: 6),
                   IconButton.filled(
                     onPressed: _runSearch,
-                    icon: const Icon(Icons.tune),
+                    icon: const Icon(Icons.search),
                   ),
                 ],
+              ),
+            ),
+            BlocBuilder<SearchBloc, SearchState>(
+              builder: (context, state) => SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                child: Row(
+                  children: [
+                    for (final entry in <(String, String, bool)>[
+                      ('hybrid', s.hybridAi, true),
+                      ('semantic', s.semantic, true),
+                      ('keyword', s.keyword, false),
+                    ]) ...[
+                      ChoiceChip(
+                        avatar: entry.$3 ? const Icon(Icons.auto_awesome, size: 15) : null,
+                        label: Text(entry.$2, style: const TextStyle(fontSize: 12)),
+                        selected: !state.isImageSearch && _mode == entry.$1,
+                        onSelected: (_) {
+                          setState(() => _mode = entry.$1);
+                          _runSearch();
+                        },
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                    if (state.isImageSearch) ...[
+                      InputChip(
+                        avatar: const Icon(Icons.camera_alt, size: 15),
+                        label: Text(s.clearImageSearch, style: const TextStyle(fontSize: 12)),
+                        onDeleted: _runSearch,
+                        onPressed: _runSearch,
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                    Chip(
+                      label: Text(state.activeMode, style: const TextStyle(fontSize: 11)),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ],
+                ),
               ),
             ),
             SingleChildScrollView(
@@ -142,7 +237,12 @@ class _SearchPageState extends State<SearchPage> {
                     return const Center(child: CircularProgressIndicator());
                   }
                   if (state.error != null) {
-                    return Center(child: Text(state.error!));
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(state.error!, textAlign: TextAlign.center),
+                      ),
+                    );
                   }
                   if (state.items.isEmpty) {
                     return Center(child: Text(s.noAds));
