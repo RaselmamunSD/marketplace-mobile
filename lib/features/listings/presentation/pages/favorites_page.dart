@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../app/di.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/settings/app_settings_cubit.dart';
+import '../../../../core/widgets/login_gate_card.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../bloc/my_ads_cubit.dart';
 import '../widgets/listing_card.dart';
@@ -43,8 +43,13 @@ class _FavoritesPageState extends State<FavoritesPage> {
     if (!isAuth) {
       return Scaffold(
         appBar: AppBar(title: Text(s.favorites)),
-        body: Center(
-          child: FilledButton(onPressed: () => context.push('/login'), child: Text(s.login)),
+        body: LoginGateCard(
+          title: s.favorites,
+          subtitle: s.loginRequired,
+          icon: Icons.favorite_outline_rounded,
+          badgeIcon: Icons.star_rounded,
+          loginLabel: s.login,
+          registerLabel: s.register,
         ),
       );
     }

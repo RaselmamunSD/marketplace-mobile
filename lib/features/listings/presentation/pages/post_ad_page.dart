@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../app/di.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/settings/app_settings_cubit.dart';
+import '../../../../core/widgets/login_gate_card.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../catalog/domain/entities/catalog_entities.dart';
 import '../../../catalog/domain/repositories/catalog_repository.dart';
@@ -120,15 +121,13 @@ class _PostAdPageState extends State<PostAdPage> {
     if (!auth.isAuthenticated) {
       return Scaffold(
         appBar: AppBar(title: Text(s.postAd)),
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(s.loginRequired),
-              const SizedBox(height: 12),
-              FilledButton(onPressed: () => context.push('/login'), child: Text(s.login)),
-            ],
-          ),
+        body: LoginGateCard(
+          title: s.postAd,
+          subtitle: s.loginRequired,
+          icon: Icons.add_photo_alternate_outlined,
+          badgeIcon: Icons.add_rounded,
+          loginLabel: s.login,
+          registerLabel: s.register,
         ),
       );
     }
