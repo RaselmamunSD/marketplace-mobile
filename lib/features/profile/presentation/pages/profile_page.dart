@@ -56,6 +56,12 @@ class ProfilePage extends StatelessWidget {
             ),
           ],
           ListTile(
+            leading: const Icon(Icons.storefront_outlined),
+            title: Text(s.stores),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/stores'),
+          ),
+          ListTile(
             leading: const Icon(Icons.settings_outlined),
             title: Text(s.settings),
             trailing: const Icon(Icons.chevron_right),

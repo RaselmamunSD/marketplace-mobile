@@ -13,6 +13,8 @@ import '../features/listings/data/repositories/listings_repository_impl.dart';
 import '../features/listings/domain/repositories/listings_repository.dart';
 import '../features/listings/presentation/bloc/my_ads_cubit.dart';
 import '../features/listings/presentation/bloc/search_bloc.dart';
+import '../features/stores/data/repositories/stores_repository_impl.dart';
+import '../features/stores/domain/repositories/stores_repository.dart';
 
 final sl = GetIt.instance;
 
@@ -35,6 +37,7 @@ Future<void> setupDependencies() async {
   );
   sl.registerLazySingleton<CatalogRepository>(() => CatalogRepositoryImpl(sl()));
   sl.registerLazySingleton<ListingsRepository>(() => ListingsRepositoryImpl(sl()));
+  sl.registerLazySingleton<StoresRepository>(() => StoresRepositoryImpl(sl()));
 
   // Blocs / Cubits
   sl.registerLazySingleton<AppSettingsCubit>(AppSettingsCubit.new);

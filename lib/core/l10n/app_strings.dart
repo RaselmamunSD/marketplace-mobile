@@ -25,6 +25,15 @@ class AppStrings {
       : 'Image search failed. Please choose a valid image.';
   String get similarAds => isBn ? 'অনুরূপ বিজ্ঞাপন' : 'Similar Ads';
   String get recommended => isBn ? 'আপনার জন্য রেকমেন্ডেড' : 'Recommended for you';
+  String get stores => isBn ? 'বিজনেস স্টোর' : 'Business Stores';
+  String get verifiedOnly => isBn ? 'ভেরিফায়েড' : 'Verified';
+  String get follow => isBn ? 'ফলো করুন' : 'Follow';
+  String get following => isBn ? 'ফলো করছেন' : 'Following';
+  String get sendInquiry => isBn ? 'ইনকোয়ারি পাঠান' : 'Send Inquiry';
+  String get catalog => isBn ? 'পণ্যসমূহ' : 'Catalog';
+  String get branches => isBn ? 'শাখা' : 'Branches';
+  String get reviews => isBn ? 'রিভিউ' : 'Reviews';
+  String get noStores => isBn ? 'কোনো স্টোর পাওয়া যায়নি' : 'No stores found';
   String get categories => isBn ? 'ক্যাটাগরি' : 'Categories';
   String get latestAds => isBn ? 'সর্বশেষ বিজ্ঞাপন' : 'Latest Ads';
   String get allAds => isBn ? 'সব বিজ্ঞাপন' : 'All Ads';

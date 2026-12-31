@@ -111,6 +111,11 @@ class _HomePageState extends State<HomePage> {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: s.stores,
+            onPressed: () => context.push('/stores'),
+            icon: const Icon(Icons.storefront_outlined),
+          ),
           TextButton(
             onPressed: () =>
                 context.read<AppSettingsCubit>().setLocale(lang == 'bn' ? 'en' : 'bn'),

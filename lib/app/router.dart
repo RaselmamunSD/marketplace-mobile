@@ -14,6 +14,8 @@ import '../features/listings/presentation/pages/post_ad_page.dart';
 import '../features/listings/presentation/pages/search_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
 import '../features/profile/presentation/pages/settings_page.dart';
+import '../features/stores/presentation/pages/storefront_page.dart';
+import '../features/stores/presentation/pages/stores_page.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/home',
@@ -51,6 +53,11 @@ final appRouter = GoRouter(
     GoRoute(path: '/login', builder: (_, __) => const LoginPage()),
     GoRoute(path: '/register', builder: (_, __) => const RegisterPage()),
     GoRoute(path: '/my-ads', builder: (_, __) => const MyAdsPage()),
+    GoRoute(path: '/stores', builder: (_, __) => const StoresPage()),
+    GoRoute(
+      path: '/store/:slug',
+      builder: (_, state) => StorefrontPage(slug: state.pathParameters['slug']!),
+    ),
     GoRoute(path: '/settings', builder: (_, __) => const SettingsPage()),
   ],
 );
