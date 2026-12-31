@@ -118,6 +118,11 @@ class _HomePageState extends State<HomePage> {
         ),
         actions: [
           IconButton(
+            tooltip: isBn ? 'নোটিফিকেশন' : 'Notifications',
+            onPressed: () => context.push('/notifications'),
+            icon: const Icon(Icons.notifications_outlined),
+          ),
+          IconButton(
             tooltip: s.stores,
             onPressed: () => context.push('/stores'),
             icon: const Icon(Icons.storefront_outlined),

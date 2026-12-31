@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../core/settings/app_settings_cubit.dart';
+import '../core/widgets/biometric_lock_gate.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/catalog/presentation/bloc/catalog_cubit.dart';
 import 'di.dart';
@@ -36,6 +37,9 @@ class AponBazarApp extends StatelessWidget {
               GlobalCupertinoLocalizations.delegate,
             ],
             routerConfig: appRouter,
+            builder: (context, child) => BiometricLockGate(
+              child: child ?? const SizedBox.shrink(),
+            ),
           );
         },
       ),

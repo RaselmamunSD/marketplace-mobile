@@ -101,6 +101,16 @@ class ProfilePage extends StatelessWidget {
                       ),
                       const Divider(height: 1, indent: 64),
                       ListTile(
+                        leading: _MenuIcon(Icons.notifications_outlined, isDark: isDark),
+                        title: Text(
+                          lang == 'bn' ? 'নোটিফিকেশন' : 'Notifications',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => context.push('/notifications'),
+                      ),
+                      const Divider(height: 1, indent: 64),
+                      ListTile(
                         leading: _MenuIcon(Icons.storefront_outlined, isDark: isDark),
                         title: Text(s.stores, style: const TextStyle(fontWeight: FontWeight.w600)),
                         trailing: const Icon(Icons.chevron_right_rounded),

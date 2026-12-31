@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/di.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/security/biometric_auth_service.dart';
 import '../../../../core/settings/app_settings_cubit.dart';
+import '../../../../core/storage/token_storage.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../bloc/auth_bloc.dart';
 
@@ -25,6 +27,47 @@ class _LoginPageState extends State<LoginPage> {
   final _otpCtrl = TextEditingController();
   bool _otpSent = false;
   String? _sandboxOtp;
+  bool _canBiometricUnlock = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkBiometricOption();
+  }
+
+  Future<void> _checkBiometricOption() async {
+    final bio = sl<BiometricAuthService>();
+    final enabled = await bio.isEnabled();
+    final supported = await bio.isSupported();
+    final token = await sl<TokenStorage>().readRefreshToken();
+    if (mounted) {
+      setState(() {
+        _canBiometricUnlock = enabled && supported && token != null && token.isNotEmpty;
+      });
+    }
+  }
+
+  Future<void> _biometricUnlock(bool isBn) async {
+    final res = await sl<BiometricAuthService>().authenticate(
+      reason: isBn
+          ? 'ফিঙ্গারপ্রিন্ট বা ফেস আইডি দিয়ে দ্রুত লগইন করুন'
+          : 'Sign in quickly with Fingerprint or Face ID',
+    );
+    if (!mounted) return;
+    if (res == BiometricStatus.success) {
+      context.read<AuthBloc>().add(const AuthSessionChecked());
+    } else if (res == BiometricStatus.notEnrolled) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isBn
+                ? 'ফোনে কোনো ফিঙ্গারপ্রিন্ট বা ফেস আইডি সেট করা নেই।'
+                : 'No biometrics enrolled on this device.',
+          ),
+        ),
+      );
+    }
+  }
 
   @override
   void dispose() {
@@ -223,6 +266,18 @@ class _LoginPageState extends State<LoginPage> {
                             child: Text(s.verifyOtp),
                           ),
                         ],
+                      ],
+                      if (_canBiometricUnlock) ...[
+                        const SizedBox(height: 12),
+                        OutlinedButton.icon(
+                          onPressed: () => _biometricUnlock(lang == 'bn'),
+                          icon: const Icon(Icons.fingerprint_rounded),
+                          label: Text(
+                            lang == 'bn'
+                                ? 'ফিঙ্গারপ্রিন্ট / ফেস আইডি দিয়ে লগইন'
+                                : 'Unlock with Biometrics',
+                          ),
+                        ),
                       ],
                       const SizedBox(height: 14),
                       TextButton(

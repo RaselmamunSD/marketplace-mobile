@@ -3,28 +3,41 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../security/biometric_auth_service.dart';
+
 class AppSettingsState extends Equatable {
   const AppSettingsState({
     this.locale = const Locale('bn'),
     this.themeMode = ThemeMode.light,
+    this.biometricEnabled = false,
   });
 
   final Locale locale;
   final ThemeMode themeMode;
+  final bool biometricEnabled;
 
-  AppSettingsState copyWith({Locale? locale, ThemeMode? themeMode}) {
+  AppSettingsState copyWith({
+    Locale? locale,
+    ThemeMode? themeMode,
+    bool? biometricEnabled,
+  }) {
     return AppSettingsState(
       locale: locale ?? this.locale,
       themeMode: themeMode ?? this.themeMode,
+      biometricEnabled: biometricEnabled ?? this.biometricEnabled,
     );
   }
 
   @override
-  List<Object?> get props => [locale.languageCode, themeMode];
+  List<Object?> get props => [locale.languageCode, themeMode, biometricEnabled];
 }
 
 class AppSettingsCubit extends Cubit<AppSettingsState> {
-  AppSettingsCubit() : super(const AppSettingsState());
+  AppSettingsCubit({BiometricAuthService? biometricService})
+      : _biometricService = biometricService,
+        super(const AppSettingsState());
+
+  final BiometricAuthService? _biometricService;
 
   static const _localeKey = 'app_locale';
   static const _themeKey = 'app_theme';
@@ -33,10 +46,12 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
     final prefs = await SharedPreferences.getInstance();
     final lang = prefs.getString(_localeKey) ?? 'bn';
     final theme = prefs.getString(_themeKey) ?? 'light';
+    final bio = _biometricService != null ? await _biometricService.isEnabled() : false;
     emit(
       AppSettingsState(
         locale: Locale(lang),
         themeMode: theme == 'dark' ? ThemeMode.dark : ThemeMode.light,
+        biometricEnabled: bio,
       ),
     );
   }
@@ -53,5 +68,12 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_themeKey, next == ThemeMode.dark ? 'dark' : 'light');
     emit(state.copyWith(themeMode: next));
+  }
+
+  Future<void> setBiometricEnabled(bool enabled) async {
+    if (_biometricService != null) {
+      await _biometricService.setEnabled(enabled);
+    }
+    emit(state.copyWith(biometricEnabled: enabled));
   }
 }

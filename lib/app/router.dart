@@ -12,6 +12,7 @@ import '../features/listings/presentation/pages/home_page.dart';
 import '../features/listings/presentation/pages/my_ads_page.dart';
 import '../features/listings/presentation/pages/post_ad_page.dart';
 import '../features/listings/presentation/pages/search_page.dart';
+import '../features/notifications/presentation/pages/notifications_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
 import '../features/profile/presentation/pages/settings_page.dart';
 import '../features/stores/presentation/pages/storefront_page.dart';
@@ -59,6 +60,7 @@ final appRouter = GoRouter(
       builder: (_, state) => StorefrontPage(slug: state.pathParameters['slug']!),
     ),
     GoRoute(path: '/settings', builder: (_, __) => const SettingsPage()),
+    GoRoute(path: '/notifications', builder: (_, __) => const NotificationsPage()),
   ],
 );
 
